@@ -1,0 +1,4 @@
+\beamer@sectionintoc {1}{Problem Formulation \& Environment}{2}{0}{1}
+\beamer@sectionintoc {2}{Belief-Based Joint Action Learning}{4}{0}{2}
+\beamer@sectionintoc {3}{Experimental Results \& Discussion}{6}{0}{3}
+\beamer@sectionintoc {4}{Theoretical Limitations \& Conclusion}{10}{0}{4}

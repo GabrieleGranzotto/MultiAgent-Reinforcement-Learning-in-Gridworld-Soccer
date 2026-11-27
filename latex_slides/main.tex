@@ -1,0 +1,336 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{bookmark}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{tabularray}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta, positioning}
+
+% --- Theme & Palette ---
+\usetheme[progressbar=frametitle, numbering=fraction, block=fill, sectionpage=none]{metropolis}
+
+\definecolor{PitchGreen}{HTML}{78208a}
+\definecolor{TacticalBlue}{HTML}{1b4bb1}
+\definecolor{WarmAmber}{HTML}{D97706}
+\definecolor{SoftSlate}{HTML}{475569}
+\definecolor{BgLight}{HTML}{F8FAFC}
+\definecolor{CardFill}{HTML}{EEF2F6}
+\definecolor{GoalTint}{HTML}{DCFCE7}
+\definecolor{AwayTint}{HTML}{DBEAFE}
+
+\setbeamercolor{background canvas}{bg=BgLight}
+\setbeamercolor{palette primary}{bg=PitchGreen, fg=white}
+\setbeamercolor{frametitle}{bg=PitchGreen, fg=white}
+\setbeamercolor{title separator}{fg=TacticalBlue}
+\setbeamercolor{progress bar}{fg=TacticalBlue, bg=CardFill}
+\setbeamercolor{alerted text}{fg=TacticalBlue}
+\setbeamercolor{block title}{bg=PitchGreen, fg=white}
+\setbeamercolor{block body}{bg=CardFill, fg=PitchGreen}
+\setbeamercolor{block title alerted}{bg=TacticalBlue, fg=white}
+\setbeamercolor{block body alerted}{bg=CardFill, fg=PitchGreen}
+
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\normalsize, series=\bfseries}
+
+\title{Belief-Based Joint Action Learning in a Zero-Sum Stochastic Football Game}
+\subtitle{Multi-Agent Reinforcement Learning in \texorpdfstring{$4 \times 5$}{4 x 5} Gridworld Soccer}
+\author{Gabriele Granzotto}
+\institute{University of Trieste --- Multi-Agent Systems}
+\date{\resizebox{0.88\textwidth}{!}{\texttt{\url{https://github.com/GabrieleGranzotto/MultiAgent-Reinforcement-Learning-in-Gridworld-Soccer}}}}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: Title
+% ==============================================================================
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% ==============================================================================
+% SECTION 1: Problem Formulation & Environment
+% ==============================================================================
+\section{Problem Formulation \& Environment}
+
+% SLIDE 2: Zero-Sum Stochastic Game
+\begin{frame}{Problem Formulation: Zero-Sum Stochastic Game}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.54\textwidth}
+            \textbf{Markov Game Tuple:} $(S, A, P, R, \gamma)$ (Littman, 1994)
+            \vspace{0.2cm}
+            \begin{itemize}
+                \setlength{\itemsep}{6pt}
+                \item \textbf{State Space ($S$):} Distinct grid coordinates for Players $A$ and $B$ on a $4 \times 5$ board plus binary ball possession status.
+                \item \textbf{Joint Action Space ($A = A_1 \times A_2$):} Individual action set $A_i = \{\text{North}, \text{South}, \text{East}, \text{West}, \text{Stand}\}$ ($25$ joint actions).
+                \item \textbf{Reward Function ($R$):} $+1$ to the scoring player and $-1$ to the opponent, resetting the game afterward.
+                \item \textbf{Discounting ($\gamma = 0.9$):} Emulated via a per-step draw termination probability of $1 - \gamma = 0.1$ ($0$ reward to both).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{alertblock}{Multi-Agent Non-Stationarity}
+                \begin{itemize}
+                    \setlength{\itemsep}{6pt}
+                    \item Single-agent Q-learning assumes stationary environment transitions $P(s' \mid s, a_i)$.
+                    \item When both learners update simultaneously, the opponent's evolving policy $\pi_{-i}$ makes the environment non-stationary.
+                    \item Each agent must explicitly model opponent behavior to anticipate joint outcomes.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 3: Gridworld Soccer 4x5 Mechanics
+\begin{frame}{Gridworld Soccer $4 \times 5$ Environment \& Mechanics}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.50\textwidth}
+            \centering
+            \textbf{Initial Pitch Layout ($4 \times 5$)}
+            \vspace{0.2cm}
+            \scriptsize
+            \begin{tblr}{
+                    colspec = {ccccccc},
+                    columns = {wd = 0.76cm, halign = c, valign = m},
+                    rows = {ht = 0.76cm},
+                    colsep = 1.5pt,
+                    hlines, vlines
+                }
+                \SetCell{bg=black}                   & $\cdot$ & $\cdot$    & $\cdot$ & $\cdot$         & $\cdot$ & \SetCell{bg=black}                   \\
+                \SetCell{bg=GoalTint}\textbf{Goal B} & $\cdot$ & \textbf{A} & $\cdot$ & \textbf{B+Ball} & $\cdot$ & \SetCell{bg=AwayTint}\textbf{Goal A} \\
+                \SetCell{bg=GoalTint}\textbf{Goal B} & $\cdot$ & $\cdot$    & $\cdot$ & $\cdot$         & $\cdot$ & \SetCell{bg=AwayTint}\textbf{Goal A} \\
+                \SetCell{bg=black}                   & $\cdot$ & $\cdot$    & $\cdot$ & $\cdot$         & $\cdot$ & \SetCell{bg=black}                   \\
+            \end{tblr}
+            \vspace{0.25cm}
+            \begin{itemize}
+                \setlength{\itemsep}{3pt}
+                \item Player $A$ attacks \textbf{Goal A} (right); Player $B$ attacks \textbf{Goal B} (left).
+                \item Initial ball possession is randomized uniformly at episode start.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.46\textwidth}
+            \begin{block}{Transition Dynamics ($P$)}
+                \begin{itemize}
+                    \setlength{\itemsep}{7pt}
+                    \item \textbf{Simultaneous Moves:} Both players select actions concurrently; execution order is chosen uniformly at random on every step.
+                    \item \textbf{Possession Transfer:} Moving into the square occupied by the opponent blocks displacement and transfers ball possession.
+                    \item \textbf{Scoring:} Moving with the ball into the opponent's 2-cell goal zone awards $\pm 1$ and resets the pitch.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SECTION 2: Belief-Based Joint Action Learning
+% ==============================================================================
+\section{Belief-Based Joint Action Learning}
+
+% SLIDE 4: Mathematical Formulation of Belief-Based JAL
+\begin{frame}{Belief-Based Joint Action Learning (JAL)}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \textbf{1. Empirical Opponent Belief Model}
+            \vspace{0.1cm}
+            \begin{itemize}
+                \item Uniform prior $N_s(a_{-i}) = 1$, updated via $N_s(a_{-i}) \leftarrow N_s(a_{-i}) + 1$:
+                      \[
+                          \hat{\pi}_{-i}(a_{-i} \mid s) =
+                          \frac{N_s(a_{-i})}{\sum_{a' \in A_{-i}} N_s(a')}.
+                      \]
+            \end{itemize}
+            \vspace{0.2cm}
+            \textbf{2. Expected Action Value}
+            \[
+                \begin{aligned}
+                    V_i(s, a_i) & = \mathbb{E}_{a_{-i} \sim \hat{\pi}_{-i}}\!\big[Q_i(s, a_i, a_{-i})\big] \\
+                                & = \sum_{a_{-i}} \hat{\pi}_{-i}(a_{-i} \mid s) \cdot Q_i(s, a_i, a_{-i}).
+                \end{aligned}
+            \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{3. Joint Q-Table Update}
+            \vspace{0.1cm}
+            \begin{itemize}
+                \item Upon observing $(s, a_i, a_{-i}, r, s')$:
+                      \[
+                          \begin{aligned}
+                              Q_i(s, a_i, a_{-i}) \leftarrow\; & Q_i(s, a_i, a_{-i}) + \alpha \Big( r                                         \\
+                                                               & + \gamma_{\text{eff}} \max_{a'_i} V_i(s', a'_i) - Q_i(s, a_i, a_{-i}) \Big).
+                          \end{aligned}
+                      \]
+            \end{itemize}
+            \vspace{0.15cm}
+            \begin{block}{Effective Discount Factor}
+                $\gamma_{\text{eff}} = 1.0$ on non-terminal steps because $\gamma = 0.9$ is already enforced by the $0.1$ per-step draw termination probability.
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 5: Experimental Protocol & Hyperparameter Schedule
+\begin{frame}{Experimental Protocol \& Hyperparameter Schedule}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{Training \& Evaluation Parameters}
+                \begin{itemize}
+                    \setlength{\itemsep}{6pt}
+                    \item \textbf{Random Seeds:} $5$ independent seeds $\{10, 20, 30, 42, 88\}$.
+                    \item \textbf{Training ($10^6$ steps):} $\epsilon$-greedy policy ($\epsilon = 0.2$, uniform random tie-breaking to avoid directional bias) with exponential learning-rate decay:
+                          \[
+                              \begin{aligned}
+                                  \alpha_0     & = 1.0,                                                                       \\
+                                  \alpha_{t+1} & = \alpha_t \cdot 10^{\log_{10}(0.01)/10^6} \approx \alpha_t \cdot 0.9999954.
+                              \end{aligned}
+                          \]
+                    \item \textbf{Evaluation ($10^5$ steps):} Pure greedy exploitation ($\epsilon = 0$) with frozen Q-tables.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \textbf{Two Experimental Regimes}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \setlength{\itemsep}{8pt}
+                \item \textbf{1. Stationary Regime (\texttt{vs. Random}):} Learner $A$ trains and evaluates against a stationary uniform-random policy (environment reduces to a stationary MDP).
+                \item \textbf{2. Non-Stationary Regime (\texttt{Self-Play}):} Two identical Belief-Based JAL learners ($A$ and $B$) co-adapt from scratch and compete head-to-head.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SECTION 3: Experimental Results & Discussion
+% ==============================================================================
+\section{Experimental Results \& Discussion}
+
+% SLIDE 6: Decisive Games Benchmark vs. Littman (1994)
+\begin{frame}{Decisive Games Benchmark vs. Littman (1994)}
+    \small Evaluation over $10^5$ steps excluding draws (decisive games only; 5-seed mean for Belief JAL):
+    \vspace{0.2cm}
+    \centering
+    \begin{tabular}{lllrr}
+        \toprule
+        \textbf{Algorithm}         & \textbf{Training} & \textbf{Test} & \textbf{Games}  & \textbf{\% Won (A)} \\
+        \midrule
+        Minimax-Q [1]              & Random            & Random        & $6500$          & $99.3\%$            \\
+        Minimax-Q [1]              & Identical         & Q-best        & $4400$          & $37.5\%$            \\
+        \midrule
+        Independent-Q [1]          & Random            & Random        & $11300$         & $99.4\%$            \\
+        Independent-Q [1]          & Identical         & Q-best        & $1200$          & $0.0\%$             \\
+        \midrule
+        \textbf{Belief JAL (Ours)} & Random            & Random        & $\mathbf{7323}$ & $\mathbf{99.2\%}$   \\
+        \textbf{Belief JAL (Ours)} & Identical         & Identical     & $\mathbf{4975}$ & $\mathbf{50.2\%^*}$ \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \begin{flushleft}
+        \scriptsize $^*$5-seed mean of per-seed decisive win rates in Self-Play against an identical learner. Against Random, Belief JAL closely matches both the win rate ($99.2\%$ vs. $99.3\%$) and decisive game pace ($7323$ vs. $6500\text{--}7200$) of Minimax-Q.
+    \end{flushleft}
+\end{frame}
+
+% SLIDE 7: Outcome Rates & Cross-Seed Dispersion
+\begin{frame}{Outcome Rates \& Cross-Seed Dispersion (Including Draws)}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.38\textwidth}
+            \vspace{0.15cm}
+            \begin{itemize}
+                \setlength{\itemsep}{8pt}
+                \item \textbf{Stationary Stability:} Against \texttt{Random}, Learner $A$ converges consistently ($41.9\%$ wins, $0.3\%$ losses) with minimal cross-seed dispersion ($\text{SD} \le 0.5\%$).
+                \item \textbf{Non-Stationary Volatility:} In \texttt{Self-Play}, simultaneous adaptation inflates cross-seed standard deviation \textbf{more than tenfold} ($>10\times$).
+                \item \textbf{Higher Draw Rate:} Deterministic head-on blocking increases draws from $57.8\%$ to $67.7\%$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.59\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../intel_reports/results_20261118_120319/01_outcome_rates_variance.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 8: Self-Play Symmetry & Path Dependence by Seed
+\begin{frame}{Self-Play Symmetry \& Path Dependence by Seed}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.38\textwidth}
+            \vspace{0.15cm}
+            \begin{itemize}
+                \setlength{\itemsep}{8pt}
+                \item \textbf{Aggregate Symmetry:} Across all $5$ seeds, mean win rates remain balanced ($16.8\%$ for $A$ vs. $15.5\%$ for $B$).
+                \item \textbf{Strong Path Dependence:} Individual runs diverge sharply—favoring $A$ in Seed 20 ($23.8\%$ vs. $17.4\%$) while reversing in Seed 30 ($5.3\%$ vs. $14.9\%$).
+                \item \textbf{Mechanism:} Early random tie-breaking skews empirical belief counts $N_s(a_{-i})$, locking agents into asymmetric attractors.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.59\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../intel_reports/results_20261118_120319/03_self_play_seed_dynamics.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% SLIDE 9: Net Cumulative Reward & Episode Duration
+\begin{frame}{Net Cumulative Reward \& Episode Duration}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.40\textwidth}
+            \vspace{0.10cm}
+            \begin{itemize}
+                \setlength{\itemsep}{2pt}
+                \item \textbf{Net Reward Dispersion:} Against \texttt{Random}, net score stabilizes at $+7212.6 \pm 139.0$; in \texttt{Self-Play}, it centers near zero ($+250.2 \pm 813.6$) but spans from $+1074$ (Seed 20) to $-1217$ (Seed 30).
+                \item \textbf{Longer Episodes in Self-Play:} Completed matches over $10^5$ steps drop from $17\,341.8 \pm 118.4$ to $15\,023.8 \pm 1573.5$ (min $12\,765$ in Seed 30).
+                \item \textbf{Mechanism:} Front-to-front blocking prevents early goal resets, forcing episodes to run until random draw termination ($p = 0.1$/step).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{../intel_reports/results_20261118_120319/02_net_reward_distribution.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+% ==============================================================================
+% SECTION 4: Theoretical Limitations & Conclusion
+% ==============================================================================
+\section{Theoretical Limitations \& Conclusion}
+
+% SLIDE 10: Limitations & Conclusion
+\begin{frame}{Theoretical Limitations \& Conclusion}
+    \small
+    \begin{columns}[T, totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Limitations of Deterministic JAL}
+                \begin{itemize}
+                    \setlength{\itemsep}{7pt}
+                    \item \textbf{Front-to-Front Stalemates:} Greedy evaluation ($\epsilon = 0$) induces deterministic policies rather than mixed-strategy equilibria (as in Minimax-Q), raising draws from $57.8\%$ to $67.7\%$.
+                    \item \textbf{Exploitability:} Pure deterministic policies remain vulnerable to a dedicated best-response adversary (\texttt{Q-best}), unlike Minimax-Q ($37.5\%$).
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Conclusion \& Future Extensions}
+                \begin{itemize}
+                    \setlength{\itemsep}{7pt}
+                    \item Belief-Based JAL matches Minimax-Q in stationary environments ($99.2\%$) and achieves mean symmetry ($50.2\%$) in Self-Play, while revealing strong seed-level path dependence.
+                    \item \textbf{Future Work:} Stochastic softmax/Boltzmann policy extraction for mixed strategies and recency-weighted belief decay for non-stationary opponents.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.35cm}
+    \centering
+    \scriptsize\color{SoftSlate}\texttt{\url{https://github.com/GabrieleGranzotto/MultiAgent-Reinforcement-Learning-in-Gridworld-Soccer}}
+\end{frame}
+
+\end{document}
