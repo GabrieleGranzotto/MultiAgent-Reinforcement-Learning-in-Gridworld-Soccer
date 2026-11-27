@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex build/main"] 1795173494.58092 "build/main.aux" "build/main.bbl" "build/main" 1795173681.7502 0
-  "./references.bib" 1795163980 623 58ddcd3a3f7ee6fcd31a0de29fcf6a4d ""
+["bibtex build/main"] 1795781832.31402 "build/main.aux" "build/main.bbl" "build/main" 1795781935.64263 0
+  "./references.bib" 1795781793.10179 1505 6d1e757871f833e1a81e4827b2054f75 ""
   "/usr/local/texlive/2026/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "build/main.aux" 1795173681.53022 2250 8178d9c8c0ff6fb627256c6664f51400 "pdflatex"
+  "build/main.aux" 1795781935.4159 2357 b5d9a2a1ef01dd011f722f4489afd472 "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1795173680.8205 "/Users/mac_alpaca/Documents/Multi-Agent_Systems /MAS_Reports/MARL_Report/main.tex" "build/main.pdf" "main" 1795173681.75033 0
-  "/Users/mac_alpaca/Documents/Multi-Agent_Systems /MAS_Reports/MARL_Report/main.tex" 1795173444.38252 1110 666b77881be6258aa44021c9fefaa81e ""
+["pdflatex"] 1795781934.68271 "/Users/mac_alpaca/Documents/Multi-Agent_Systems/MARL/latex_report/main.tex" "build/main.pdf" "main" 1795781935.6427 0
+  "/Users/mac_alpaca/Documents/Multi-Agent_Systems/MARL/latex_report/main.tex" 1795781934.52885 1143 32e4065dfd595f1161158da35fa50b2d ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1136849721 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -124,6 +124,7 @@
   "/usr/local/texlive/2026/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg" 1279039959 678 4792914a8f45be57bb98413425e4c7af ""
   "/usr/local/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty" 1576624809 9878 9e94e8fa600d95f9c7731bb21dfb67a4 ""
   "/usr/local/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty" 1750533675 9684 a33a14b82ce60d6e77cb9be689d79ee6 ""
+  "/usr/local/texlive/2026/texmf-dist/tex/latex/sttools/flushend.sty" 1750880090 27791 21e1c76de5390dbadaf5a9f712346762 ""
   "/usr/local/texlive/2026/texmf-dist/tex/latex/titlesec/titlesec.sty" 1736023606 48766 87a17a4ef312a39cd43896e34a679a56 ""
   "/usr/local/texlive/2026/texmf-dist/tex/latex/url/url.sty" 1388531844 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "/usr/local/texlive/2026/texmf-dist/tex/latex/xcolor/xcolor.sty" 1727642399 55384 b454dec21c2d9f45ec0b793f0995b992 ""
@@ -131,15 +132,15 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1773620762 5541377 04880c840ca220163a28f1a3af0ee662 ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1773620737 3636773 c04a07bcce8c8b1f777bd9f46090294a ""
   "/usr/local/texlive/2026/texmf.cnf" 1772409725 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
-  "build/main.aux" 1795173681.53022 2250 8178d9c8c0ff6fb627256c6664f51400 "pdflatex"
-  "build/main.bbl" 1795173494.66234 299 78e22aad703e19c61902842d033135a6 "bibtex build/main"
-  "build/main.out" 1795173681.53073 662 66667d71f0ac08127d0094571dd0e72d "pdflatex"
+  "build/main.aux" 1795781935.4159 2357 b5d9a2a1ef01dd011f722f4489afd472 "pdflatex"
+  "build/main.bbl" 1795781832.38975 1064 8228cbbbccf6e8c36d6d9ed7ad9b9071 "bibtex build/main"
+  "build/main.out" 1795781935.41635 662 66667d71f0ac08127d0094571dd0e72d "pdflatex"
   "figures/01_outcome_rates_variance.png" 1795172382.672 187514 66fc532d90b82cb1a43a681ec4fa1a0f ""
   "figures/03_self_play_seed_dynamics.png" 1795172382.68494 127324 a12487c578e91f4c1ae7ae31264bbf75 ""
-  "main.tex" 1795173444.38252 1110 666b77881be6258aa44021c9fefaa81e ""
+  "main.tex" 1795781934.52885 1143 32e4065dfd595f1161158da35fa50b2d ""
   "sections/01_environment.tex" 1795173463.22953 1409 e49adae71cdfba7c5b66902737547446 ""
   "sections/02_methodology.tex" 1795173680.67503 2267 0bc8977d13aaf77494a730f248cae1b3 ""
-  "sections/03_results_discussion.tex" 1795173493.46749 2814 30d11071fe5fa91da363548cb46b4df5 ""
+  "sections/03_results_discussion.tex" 1795781135.41188 2819 ae536ba2bd9567ec9c31df79eb11337c ""
   "tables/summary_metrics.tex" 1795171868.66217 1292 80feb154af8782e076e130df5b51e04f ""
   (generated)
   "build/main.aux"

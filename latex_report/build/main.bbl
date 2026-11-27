@@ -1,5 +1,21 @@
 \begin{thebibliography}{1}
 
+\bibitem{brown1951iterative}
+George~W. Brown.
+\newblock Iterative solution of games by fictitious play.
+\newblock In Tjalling~C. Koopmans, editor, {\em Activity Analysis of Production and Allocation}. John Wiley \& Sons, 1951.
+
+\bibitem{claus1998dynamics}
+Caroline Claus and Craig Boutilier.
+\newblock The dynamics of reinforcement learning in cooperative multiagent systems.
+\newblock In {\em Proceedings of the Fifteenth National Conference on Artificial Intelligence (AAAI)}, 1998.
+
+\bibitem{granzotto2026marl}
+Gabriele Granzotto.
+\newblock {Belief-Based Joint Action Learning in a Zero-Sum Stochastic Football Game}.
+\newblock \url{https://github.com/GabrieleGranzotto/MultiAgent-Reinforcement-Learning-in-Gridworld-Soccer}, 2026.
+\newblock GitHub repository.
+
 \bibitem{littman1994markov}
 Michael~L. Littman.
 \newblock Markov games as a framework for multi-agent reinforcement learning.

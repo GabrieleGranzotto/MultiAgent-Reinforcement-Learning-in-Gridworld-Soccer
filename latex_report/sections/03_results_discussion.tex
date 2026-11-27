@@ -10,7 +10,7 @@ We evaluated Belief-Based JAL across five independent random seeds in two regime
     \label{fig:marl_plot}
 \end{figure}
 
-Against the stationary \texttt{Random} opponent, the environment reduces to a stationary MDP: the learner converges reliably to an effective offensive policy with minimal cross-seed variance ($41.91\% \pm 0.53\%$ wins, $0.32\% \pm 0.05\%$ losses, $57.78\% \pm 0.50\%$ draws). Excluding draws, Player $A$ achieves a **$99.2\%$** decisive win rate over $7323$ games, closely matching both the win rate ($99.3\%$) and decisive game pace ($6500$--$7200$) of \texttt{Minimax-Q} in~\cite{littman1994markov}.
+Against the stationary \texttt{Random} opponent, the environment reduces to a stationary MDP: the learner converges reliably to an effective offensive policy with minimal cross-seed variance ($41.91\% \pm 0.53\%$ wins, $0.32\% \pm 0.05\%$ losses, $57.78\% \pm 0.50\%$ draws). Excluding draws, Player $A$ achieves a \textbf{$99.2\%$} decisive win rate over $7323$ games, closely matching both the win rate ($99.3\%$) and decisive game pace ($6500$--$7200$) of \texttt{Minimax-Q} in~\cite{littman1994markov}.
 
 In \texttt{Self-Play}, aggregate averages confirm structural symmetry between the two learners ($16.82\% \pm 6.19\%$ for $A$ vs.\ $15.49\% \pm 3.02\%$ for $B$, corresponding to $50.2\%$ decisive wins for $A$). However, Figure~\ref{fig:marl_plot2} exposes substantial cross-seed volatility and \emph{path dependence} caused by non-stationarity: standard deviation increases more than tenfold compared to the stationary regime, and early stochastic symmetry breaking can favor either player depending on the seed (e.g., Seed $20$ favors $A$ at $23.8\%$ vs.\ $17.4\%$, whereas Seed $30$ reverses in favor of $B$ at $5.3\%$ vs.\ $14.9\%$).
 
