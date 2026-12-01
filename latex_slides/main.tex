@@ -164,8 +164,8 @@
                 \item Upon observing $(s, a_i, a_{-i}, r, s')$:
                       \[
                           \begin{aligned}
-                              Q_i(s, a_i, a_{-i}) \leftarrow\; & Q_i(s, a_i, a_{-i}) + \alpha \Big( r                                         \\
-                                                               & + \gamma_{\text{eff}} \max_{a'_i} V_i(s', a'_i) - Q_i(s, a_i, a_{-i}) \Big).
+                              Q_i & (s, a_i, a_{-i}) \leftarrow\; Q_i(s, a_i, a_{-i})                                             \\
+                                  & + \alpha \Big( r + \gamma_{\text{eff}} \max_{a'_i} V_i(s', a'_i) - Q_i(s, a_i, a_{-i}) \Big).
                           \end{aligned}
                       \]
             \end{itemize}
